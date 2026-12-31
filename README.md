@@ -9,69 +9,73 @@ OJOLOKA adalah sistem aplikasi transportasi dan delivery makanan yang dibuat men
 ### 👥 Untuk Penumpang
 - ✅ Registrasi dan login penumpang
 - 🍔 Pemesanan makanan dari berbagai merchant
-- 🚗 Layanan antar-jemput dengan perhitungan jarak optimal
-- 📦 Tracking pesanan real-time
+- 🚗 Layanan antar-jemput dengan perhitungan jarak terpendek (Dijkstra)
+- 📦 Lihat pesanan aktif dan konfirmasi pesanan
+- 📜 Riwayat pesanan
 - ⭐ Rating dan feedback untuk kurir
 - 🛒 Shopping cart untuk multiple items
 
 ### 🏍️ Untuk Kurir
 - ✅ Registrasi dan login kurir
 - 📍 Update lokasi dan status ketersediaan
-- 📋 Manajemen pesanan aktif
-- ✅ Konfirmasi pickup dan delivery
-- 💰 Tracking pendapatan
+- 📋 Lihat pesanan aktif
+- ✅ Konfirmasi lokasi pickup dan lokasi tujuan
+- 📜 Riwayat pesanan
 
 ### 🏪 Untuk Merchant
 - ✅ Registrasi dan login merchant
-- 🍕 Manajemen menu makanan (CRUD operations)
-- 📊 Kelola pesanan masuk
-- 📈 Statistik penjualan
-- ⚡ Update status pesanan
+- 🍕 Kelola menu makanan: lihat, tambah, edit harga, hapus
+- 📊 Kelola pesanan masuk dan konfirmasi pesanan siap
+- ⭐ Menu populer
+- 📈 Statistik pesanan
 
 ## 🔧 Struktur Data yang Digunakan
 
-- **Hash Table**: Penyimpanan data merchant dengan akses O(1)
-- **Binary Search Tree**: Organisasi menu makanan untuk pencarian efisien
-- **Queue**: Manajemen antrian pesanan merchant
-- **Stack**: Menu populer dan operasi undo/redo
+- **Hash Table**: Penyimpanan data merchant, diakses langsung lewat ID merchant
+- **Binary Search Tree**: Menu makanan tiap merchant, dengan ID makanan sebagai key
+- **Queue**: Antrian pesanan merchant (linked list)
+- **Stack**: Menu populer merchant dan riwayat pesanan penumpang/kurir
 - **Graph dengan Adjacency List**: Representasi jaringan lokasi
 - **Array**: Penyimpanan data penumpang dan kurir
 
 ## 🧮 Algoritma yang Diimplementasikan
 
 - **Dijkstra's Algorithm**: Pencarian jarak terpendek antar lokasi
-- **Binary Search**: Pencarian makanan dalam menu
+- **BST Search**: Pencarian makanan dalam menu berdasarkan ID
 - **Bubble Sort**: Pengurutan merchant berdasarkan jarak
 - **Tree Traversal**: In-order traversal untuk display menu
-- **Hash Function**: Distribusi data merchant
+- **Hash Function**: Indeks merchant di hash table
+- **Rekursi**: Perhitungan total harga dengan ongkir (`hitungTotalHargaRekursif`)
 
 ## 📁 Struktur File
 
 ```
 OJOLOKA/
 ├── main.cpp              # File utama aplikasi
-├── main.exe              # Executable program
-├── ojoloka.exe           # Alternative executable
+├── main.exe              # Executable Windows hasil kompilasi (ikut di-commit)
 ├── penumpang.txt         # Database penumpang
 ├── kurir.txt             # Database kurir
 ├── merchant.txt          # Database merchant & menu
 ├── lokasi.txt            # Database lokasi
 ├── rute.txt              # Database rute antar lokasi
+├── .vscode/settings.json # Pengaturan VS Code
 └── README.md             # Dokumentasi proyek
 ```
+
+Semua file `.txt` dibaca saat program dimulai. Data baru (registrasi, perubahan menu, pesanan) hanya tersimpan di memori selama program berjalan dan tidak ditulis kembali ke file.
 
 ## 🚀 Instalasi dan Penggunaan
 
 ### Prasyarat
-- Compiler C++ (GCC, MinGW, atau MSVC)
+- Compiler C++ dengan dukungan C++11 atau lebih baru (GCC, MinGW, atau MSVC)
 - Sistem operasi Windows/Linux/macOS
 
 ### Langkah Instalasi
 
 1. **Clone atau download repository**
    ```bash
-   git clone <repository-url>
-   cd OJOLOKA
+   git clone https://github.com/njhbil/ojoloka.git
+   cd ojoloka
    ```
 
 2. **Kompilasi program**
@@ -84,6 +88,8 @@ OJOLOKA/
    ./ojoloka        # Linux/macOS
    ojoloka.exe      # Windows
    ```
+
+   Di Windows juga tersedia `main.exe` yang sudah dikompilasi. Jalankan dari folder proyek agar file `.txt` terbaca.
 
 ### Penggunaan
 
@@ -101,19 +107,19 @@ OJOLOKA/
 ### Format Data Penumpang
 ```
 ID,Nama,Alamat,NoTelepon,Password
-P001,Ahmad Rizki,Jl. Sudirman No. 123,081234567890,pass123
+P001,Ahmad Rizki,Jl. Sudirman No. 123,081234567890,<password>
 ```
 
 ### Format Data Kurir
 ```
 ID,Nama,Password,Status,LokasiSekarang
-K001,Driver Joko,pass123,tersedia,Sudirman
+K001,Driver Joko,<password>,tersedia,Sudirman
 ```
 
 ### Format Data Merchant
 ```
 IDMerchant,NamaMerchant,Password,IDMakanan,NamaMakanan,Harga
-0,Warung Padang Sudirman,pass123,M001,Rendang,25000
+0,Warung Padang Sudirman,<password>,M001,Rendang,25000
 ```
 
 ### Format Data Lokasi
@@ -135,7 +141,7 @@ LokasiAsal,LokasiTujuan,Jarak
 ### Login Penumpang
 ```
 ID Penumpang: P001
-Password: pass123
+Password: (lihat kolom password di penumpang.txt)
 ```
 
 ### Pesan Makanan
@@ -147,8 +153,8 @@ Password: pass123
 
 ### Login Kurir
 ```
-ID Kurir: K001  
-Password: pass123
+ID Kurir: K001
+Password: (lihat kolom password di kurir.txt)
 ```
 
 ## 🏗️ Arsitektur Sistem
@@ -176,7 +182,7 @@ Password: pass123
 │  ├── Stack (Popular Menu)                                  │
 │  └── Graph (Locations)                                     │
 ├─────────────────────────────────────────────────────────────┤
-│  Data Persistence Layer                                     │
+│  Data Layer (dibaca saat start)                             │
 │  ├── penumpang.txt                                         │
 │  ├── kurir.txt                                             │
 │  ├── merchant.txt                                          │
@@ -189,9 +195,9 @@ Password: pass123
 
 ### Hash Table Implementation
 - **Size**: 100 slots
-- **Collision Handling**: Linear probing
-- **Hash Function**: Sum of ASCII values mod table size
-- **Load Factor**: Dynamic based on merchant count
+- **Indeks**: ID merchant (angka) mod 100 saat memuat data dan login
+- **Hash Function**: `hashFunction()` (jumlah nilai ASCII mod 100), dipakai saat registrasi merchant baru
+- **Collision Handling**: Belum ada; dua merchant dengan indeks sama akan bertabrakan
 
 ### Binary Search Tree (Menu)
 - **Key**: ID Makanan (string)
@@ -200,7 +206,7 @@ Password: pass123
 
 ### Dijkstra's Algorithm
 - **Purpose**: Mencari jarak terpendek antar lokasi
-- **Implementation**: Adjacent list representation
+- **Implementation**: Graph dengan adjacency list, jarak disimpan di array
 - **Time Complexity**: O(V²) dengan array implementation
 
 ### Queue (Order Management)
